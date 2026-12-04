@@ -36,6 +36,21 @@ uchar4 sinebowxl(float t, float phase, float freq, float sat, float val) {
     return (uchar4)(255.0f * r, 255.0f * g, 255.0f * b, 255);
 }
 
+// Hypnosis coloring (grayscale Psychedelic cycle)
+uchar4 hypnosis(float t, float phase, float freq, float sat, float val) {
+    float denominator = t * (freq + phase);
+    if (fabs(denominator) < 1e-6f) {
+        denominator = denominator < 0.0f ? -1e-6f : 1e-6f;
+    }
+
+    float gray = clamp(
+        0.5f * (sin(TAU / denominator) + 1.0f) * val,
+        0.0f,
+        1.0f
+    );
+    return (uchar4)(255.0f * gray, 255.0f * gray, 255.0f * gray, 255);
+}
+
 // Blue Dive coloring
 uchar4 bluedive(float t, float phase, float freq, float sat, float val) {
     float heat = clamp(pow(t, freq) + phase, 0.0f, 1.0f);
