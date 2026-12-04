@@ -10,15 +10,34 @@ def initialize_opencl(self):
     """Initializes OpenCL context, device, buffers, and kernel program."""
     clear_opencl_cache()
 
-    # 🎯 Select GPU device (fallback to first platform if AMD not found)
-    platforms = cl.get_platforms()
-    self.platform = next((p for p in platforms if "AMD" in p.name.upper()), platforms[0])
-
     try:
-        self.device = self.platform.get_devices(device_type=cl.device_type.GPU)[0]
-    except (IndexError, cl.RuntimeError) as e:
-        print("❌ OpenCL GPU not found:", e)
-        sys.exit(1)
+        platforms = cl.get_platforms()
+    except cl.LogicError as exc:
+        raise RuntimeError(
+            "No OpenCL platform is available. Install an OpenCL ICD/runtime; "
+            "on Linux, GPU rendering requires your GPU vendor's OpenCL driver. "
+            "PoCL (pocl-opencl-icd) provides CPU OpenCL only; this application "
+            "requires a GPU. Verify platform detection with clinfo."
+        ) from exc
+
+    # Prefer AMD when present, while allowing GPUs on other platforms.
+    platforms.sort(key=lambda platform: "AMD" not in platform.name.upper())
+    self.platform = None
+    self.device = None
+    for platform in platforms:
+        try:
+            devices = platform.get_devices(device_type=cl.device_type.GPU)
+        except cl.RuntimeError:
+            continue
+        if devices:
+            self.platform = platform
+            self.device = devices[0]
+            break
+
+    if self.device is None:
+        raise RuntimeError("No OpenCL GPU was found on the available platforms.")
+
+    self.fp64_supported = "cl_khr_fp64" in self.device.extensions
 
     # 🧠 Create OpenCL context and command queue
     self.context = cl.Context(devices=[self.device])
@@ -27,6 +46,9 @@ def initialize_opencl(self):
     # 📐 Work group tuning
     self.work_group_size = 8
     build_options = [f"-D WORK_GROUP_SIZE={self.work_group_size}"]
+    if not self.fp64_supported:
+        print("⚠️ OpenCL device lacks fp64; compiling kernels in float32 mode.")
+        build_options.append("-Ddouble=float")
 
     # 🔧 Build OpenCL kernels
     self.program = build_program(self.context, build_options=build_options)

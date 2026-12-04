@@ -26,8 +26,8 @@ def configure_surface_format():
     surface_format.setDepthBufferSize(24)
     surface_format.setStencilBufferSize(8)  # Often paired natively with 24-bit depth (D24S8)
     surface_format.setSamples(4)            # 4x or 8x is safer & faster than 16x
-    surface_format.setVersion(4, 1)         # 4.1 is max on macOS; use (4, 2)+ if Windows/Linux only
-    surface_format.setProfile(QSurfaceFormat.OpenGLContextProfile.CompatibilityProfile)
+    surface_format.setVersion(2, 1)
+    surface_format.setProfile(QSurfaceFormat.OpenGLContextProfile.NoProfile)
     surface_format.setSwapInterval(0)
     QSurfaceFormat.setDefaultFormat(surface_format)
 

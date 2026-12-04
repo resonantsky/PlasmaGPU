@@ -16,6 +16,12 @@
 - OpenCL-capable GPU (AMD, NVIDIA, or Intel)
 - Dependencies: `pyopencl`, `PyQt5`, `numpy`
 
+On Linux, PyOpenCL also requires an OpenCL ICD/runtime installed by the
+operating system. This renderer requires a GPU, so install the OpenCL driver/
+runtime for your GPU; a CPU-only runtime such as Debian/Ubuntu's
+`pocl-opencl-icd` is not sufficient. Use `clinfo` to confirm that the runtime
+exposes an OpenCL GPU.
+
 ## 🚀 Quick Start
 Run the application from the project directory:
 

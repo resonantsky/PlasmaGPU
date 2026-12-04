@@ -13,26 +13,31 @@ def get_kernel_args(widget, runtime):
 
     parameter_real = runtime.z_real_offset
     parameter_imag = runtime.z_imag_offset
+    scalar_dtype = (
+        np.float64
+        if getattr(runtime, "fp64_supported", True)
+        else np.float32
+    )
 
     args = [
         runtime.escape_buffer,
-        np.float64(runtime.x_min),
-        np.float64(runtime.y_min),
-        np.float64(x_step),
-        np.float64(y_step),
+        scalar_dtype(runtime.x_min),
+        scalar_dtype(runtime.y_min),
+        scalar_dtype(x_step),
+        scalar_dtype(y_step),
         np.int32(runtime.width),
         np.int32(runtime.height),
         np.int32(runtime.max_iterations),
     ]
 
     if mode == 2:
-        args.append(np.float64(1e-6))
+        args.append(scalar_dtype(1e-6))
 
     args.extend(
         [
-            np.float64(runtime.zoom_depth),
-            np.float64(parameter_real),
-            np.float64(parameter_imag),
+            scalar_dtype(runtime.zoom_depth),
+            scalar_dtype(parameter_real),
+            scalar_dtype(parameter_imag),
         ]
     )
 
