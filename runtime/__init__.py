@@ -7,7 +7,7 @@ from .opencl_setup import initialize_opencl
 from .ui_setup import setup_ui
 from .animation import setup_timers, animation_step
 from .iteration import update_scaled_iterations, toggle_scaled_iterations
-from .mode_switch import update_color_params, set_color_mode, reset_view, toggle_smooth_zoom
+from .mode_switch import update_color_params, set_color_mode, reset_view
 from .render_fractal import render_fractal
 
  
@@ -128,7 +128,6 @@ class PlasmaMandelbrotViewer(QMainWindow):
         self.update_color_params = lambda: update_color_params(self)
         self.set_color_mode = lambda index: set_color_mode(self, index)
         self.reset_view = lambda: reset_view(self)
-        self.toggle_smooth_zoom = lambda state: toggle_smooth_zoom(self, state)
         self.toggle_scaled_iterations = lambda state: toggle_scaled_iterations(self, state)
         
 

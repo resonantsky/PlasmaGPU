@@ -5,7 +5,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt
 from .fractal_gl import FractalGLWidget 
 from .iteration import update_scaled_iterations
-from .mode_switch import update_color_params, reset_view, toggle_smooth_zoom
+from .mode_switch import update_color_params, reset_view
 from .kernel_config import FRACTAL_MODES
 
 def setup_ui(self):
@@ -177,11 +177,6 @@ def setup_ui(self):
     self.reset_button = QPushButton("Reset View")
     self.reset_button.clicked.connect(self.reset_view)
     control_layout.addWidget(self.reset_button)
-
-    self.smooth_zoom_checkbox = QCheckBox("Smooth Zoom")
-    self.smooth_zoom_checkbox.setChecked(self.smooth_zoom_enabled)
-    self.smooth_zoom_checkbox.stateChanged.connect(self.toggle_smooth_zoom)
-    control_layout.addWidget(self.smooth_zoom_checkbox)
 
     self.auto_iter_checkbox = QCheckBox("Auto Iterations")
     self.auto_iter_checkbox.setChecked(self.scaled_iterations_enabled)

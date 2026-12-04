@@ -1,18 +1,5 @@
-from PyQt6.QtCore import Qt
 from .render_fractal import render_fractal
 from .state import FRACTAL_PARAMETER_PRESETS
-
-def toggle_smooth_zoom(self, state):
-    self.smooth_zoom_enabled = Qt.CheckState(state) == Qt.CheckState.Checked
-
-    # Don't inject momentum—let wheelEvent do that
-    if self.smooth_zoom_enabled and abs(self.zoom_momentum) > self.min_zoom_velocity:
-        self.is_animating = True
-    else:
-        self.is_animating = False
-
-    render_fractal(self.zoom_momentum)
-
 
 def reset_view(self):
     self.zoom_momentum = 0.0
