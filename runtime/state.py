@@ -1,4 +1,13 @@
 from PyQt6.QtCore import Qt, QTimer, QElapsedTimer
+
+FRACTAL_PARAMETER_PRESETS = {
+    0: (0.0, 0.0),
+    1: (-0.8, 0.156),
+    2: (0.75, 0.0),
+    3: (1.0, 0.0),
+}
+
+
 def initialize_state(self):
     self.setMouseTracking(True)
     self.setWindowTitle("PlasmaMandelbrot Explorer v1.8c")
@@ -55,22 +64,16 @@ def initialize_state(self):
     self.scaled_max_iterations = 1000
     self.scaled_min_zoom = 1.0
     self.scaled_max_zoom = 7.6e13
-
     self.base_width = 3.5
     self.base_height = 2.0
     self.zoom_depth = 1.0
     self.show_precision_info = True
     self.max_zoom_depth = 1e308
-
     self.mouse_pressed = False
     self.zoom_factor = 0.1
-
     self.julia_mode = False
     self.z_real_offset = 0.0
     self.z_imag_offset = 0.0
-    
-
-
     self.frame_counter = 0
     self.frame_count = 0
     self.fps = 0

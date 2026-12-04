@@ -1,15 +1,8 @@
-# Plasma mandelbrot
+# Plasma Mandelbrot
 
 ![Plasma Mandelbrot Screenshot](Screenshot.jpg)
 
-Plasma mandelbrot is a high-performance, modular fractal renderer featuring OpenCL acceleration and adaptive GL overlays. 
-
-It has interactive realtime mouse navigation and zooming, psychedelic spectral color cycling and is determined to get you in the vibe, 
-Not only in the vibe I mean all out raving... in terms of computer science and programming.
-
-See what I did there? 
-
-Yeah I did most of this myself I swear!
+**Plasma Mandelbrot** is a high-performance, modular fractal renderer featuring **OpenCL acceleration** and **adaptive GL overlays**. Designed with extensibility in mind, it allows for seamless addition of new fractal types and colorization algorithms.
 
 ## 🚀 Features
 - **GPU Accelerated**: Leverages OpenCL for near-instant rendering of complex fractals.
@@ -24,22 +17,11 @@ Yeah I did most of this myself I swear!
 - Dependencies: `pyopencl`, `PyQt5`, `numpy`
 
 ## 🚀 Quick Start
-Plasma Mandelbrot features a "Smart Launcher" that handles both environment setup and application launch automatically.
+Run the application from the project directory:
 
-### Windows
 ```powershell
-./run.ps1
-# OR
-./run.bat
+python PlasmaGPU.py
 ```
-
-### Linux / macOS
-```bash
-chmod +x run.sh
-./run.sh
-```
-
-The script will automatically create a virtual environment, install missing dependencies, and launch the viewer.
 
 ## 📐 Project Structure
 - `math/`: OpenCL kernels (`.cl`) for fractal computation.

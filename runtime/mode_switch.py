@@ -1,5 +1,6 @@
 from PyQt6.QtCore import Qt
 from .render_fractal import render_fractal
+from .state import FRACTAL_PARAMETER_PRESETS
 
 def toggle_smooth_zoom(self, state):
     self.smooth_zoom_enabled = Qt.CheckState(state) == Qt.CheckState.Checked
@@ -15,6 +16,11 @@ def toggle_smooth_zoom(self, state):
 
 def reset_view(self):
     self.zoom_momentum = 0.0
+    self.z_real_offset, self.z_imag_offset = FRACTAL_PARAMETER_PRESETS[
+        self.fractal_mode
+    ]
+    self.sync_offset_controls(self.z_real_offset, self.z_imag_offset)
+
     if self.smooth_zoom_enabled:
         self.target_x_min = -2.5
         self.target_x_max = 1.0

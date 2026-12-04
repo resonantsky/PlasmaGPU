@@ -1,4 +1,6 @@
+from typing import Optional
 from PyQt6.QtWidgets import QMainWindow
+from PyQt6.QtWidgets import QComboBox, QDoubleSpinBox, QLabel, QSlider
 from PyQt6.QtOpenGLWidgets import QOpenGLWidget
 from .state import initialize_state
 from .opencl_setup import initialize_opencl
@@ -11,20 +13,88 @@ from .render_fractal import render_fractal
  
 
 class PlasmaMandelbrotViewer(QMainWindow):
-    
-    def sync_offset_controls(self, z_real: float = None, z_imag: float = None):
+    z_real_edit: QDoubleSpinBox
+    z_imag_edit: QDoubleSpinBox
+    c_real_slider: QSlider
+    c_imag_slider: QSlider
+    c_real_label: QLabel
+    c_imag_label: QLabel
+    c_slider_increment: QDoubleSpinBox
+    color_t_spin: QDoubleSpinBox
+    color_phase_spin: QDoubleSpinBox
+    color_freq_spin: QDoubleSpinBox
+    color_sat_spin: QDoubleSpinBox
+    color_val_spin: QDoubleSpinBox
+    color_mode_dropdown: QComboBox
+
+    def sync_offset_controls(
+        self, z_real: Optional[float] = None, z_imag: Optional[float] = None
+    ):
         """Sync spinboxes from explicit values, or fall back to instance vars."""
         real_val = z_real if z_real is not None else self.z_real_offset
         imag_val = z_imag if z_imag is not None else self.z_imag_offset
 
+        self.z_real_edit.blockSignals(True)
+        self.z_imag_edit.blockSignals(True)
         self.z_real_edit.setValue(real_val)
         self.z_imag_edit.setValue(imag_val)
+        self.z_real_edit.blockSignals(False)
+        self.z_imag_edit.blockSignals(False)
+        self.center_c_sliders()
+
+    def sync_parameter_labels(self, fractal_mode: int):
+        labels = {
+            0: ("z0 real", "z0 imag"),
+            1: ("c real", "c imag"),
+            2: ("c real", "c imag"),
+            3: ("p real", "p imag"),
+        }[fractal_mode]
+        self.c_real_label.setText(labels[0])
+        self.c_imag_label.setText(labels[1])
 
 
     def update_z_offsets(self):
-        self.z_real_offset = float(self.z_real_edit.text())
-        self.z_imag_offset = float(self.z_imag_edit.text())
-        
+        real_val = self.z_real_edit.value()
+        imag_val = self.z_imag_edit.value()
+        changed = (
+            real_val != self.z_real_offset or imag_val != self.z_imag_offset
+        )
+        self.z_real_offset = real_val
+        self.z_imag_offset = imag_val
+        self.center_c_sliders()
+        if changed:
+            render_fractal(self)
+
+    def center_c_sliders(self, *_):
+        self.c_real_slider_center = self.z_real_offset
+        self.c_imag_slider_center = self.z_imag_offset
+        self.c_real_slider.blockSignals(True)
+        self.c_imag_slider.blockSignals(True)
+        self.c_real_slider.setValue(0)
+        self.c_imag_slider.setValue(0)
+        self.c_real_slider.blockSignals(False)
+        self.c_imag_slider.blockSignals(False)
+
+    def update_c_slider(self, component: str, position: int):
+        increment = self.c_slider_increment.value()
+        if component == "real":
+            editor = self.z_real_edit
+            center = self.c_real_slider_center
+        elif component == "imag":
+            editor = self.z_imag_edit
+            center = self.c_imag_slider_center
+        else:
+            raise ValueError(f"Unknown complex parameter component: {component}")
+
+        editor.blockSignals(True)
+        editor.setValue(center + position * increment)
+        editor.blockSignals(False)
+
+        if component == "real":
+            self.z_real_offset = editor.value()
+        else:
+            self.z_imag_offset = editor.value()
+        render_fractal(self)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -64,6 +134,7 @@ class PlasmaMandelbrotViewer(QMainWindow):
         #self.set_escape_radius = lambda value: set_escape_radius(self, value)
         # UI setup
         setup_ui(self)
+        self.sync_offset_controls()
 
         # Connect unified color controls
         self.color_t_spin.valueChanged.connect(self.update_color_params)
@@ -71,16 +142,6 @@ class PlasmaMandelbrotViewer(QMainWindow):
         self.color_freq_spin.valueChanged.connect(self.update_color_params)
         self.color_sat_spin.valueChanged.connect(self.update_color_params)
         self.color_val_spin.valueChanged.connect(self.update_color_params)
-        self.z_real_edit.valueChanged.connect(self.update_z_offsets)
-        self.z_imag_edit.valueChanged.connect(self.update_z_offsets)
-        self.z_real_edit.blockSignals(True)
-        self.z_imag_edit.blockSignals(True)
-        self.z_imag_edit.setValue(self.z_imag_offset)
-        self.z_real_edit.setValue(self.z_real_offset)
-        
-        
-        self.z_real_edit.blockSignals(False)
-        self.z_imag_edit.blockSignals(False)
         # Connect mode selector
         self.color_mode_dropdown.currentIndexChanged.connect(self.set_color_mode)
 

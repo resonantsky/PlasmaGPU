@@ -17,9 +17,8 @@ def get_kernel_args(widget, runtime):
     x_step = x_range / runtime.width
     y_step = y_range / runtime.height
 
-    # Use seed offsets written to runtime during mode switch
-    z_real_offset = runtime.z_real_offset
-    z_imag_offset = runtime.z_imag_offset
+    parameter_real = runtime.z_real_offset
+    parameter_imag = runtime.z_imag_offset
 
     if mode == 0:  # Mandelbrot
         args = [
@@ -32,8 +31,8 @@ def get_kernel_args(widget, runtime):
             np.int32(runtime.height),
             np.int32(runtime.max_iterations),
             np.float64(runtime.zoom_depth),
-            np.float64(z_real_offset),
-            np.float64(z_imag_offset)
+            np.float64(parameter_real),
+            np.float64(parameter_imag)
         ]
 
     elif mode == 1:  # Julia
@@ -47,8 +46,8 @@ def get_kernel_args(widget, runtime):
             np.int32(runtime.height),
             np.int32(runtime.max_iterations),
             np.float64(runtime.zoom_depth),
-            np.float64(z_real_offset),
-            np.float64(z_imag_offset)
+            np.float64(parameter_real),
+            np.float64(parameter_imag)
         ]
 
     elif mode == 2:  # Newton
@@ -63,8 +62,8 @@ def get_kernel_args(widget, runtime):
             np.int32(runtime.max_iterations),
             np.float64(1e-6),  # convergence_epsilon
             np.float64(runtime.zoom_depth),
-            np.float64(z_real_offset),
-            np.float64(z_imag_offset)
+            np.float64(parameter_real),
+            np.float64(parameter_imag)
         ]
 
     elif mode == 3:  # Phoenix
@@ -78,8 +77,8 @@ def get_kernel_args(widget, runtime):
             np.int32(runtime.height),
             np.int32(runtime.max_iterations),
             np.float64(runtime.zoom_depth),
-            np.float64(z_real_offset),
-            np.float64(z_imag_offset)
+            np.float64(parameter_real),
+            np.float64(parameter_imag)
         ]
 
     else:

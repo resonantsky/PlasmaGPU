@@ -45,4 +45,22 @@ QCheckBox {
     padding: 10px 10px;
 }
 
+QWidget#ParameterSidebar, QWidget#ControlContainer {
+    background: transparent;
+}
+
+QPushButton, QToolButton, QMenuBar::item, QMenu::item,
+QComboBox QAbstractItemView::item {
+    color: #00BBFF;
+}
+
+QMenu, QComboBox QAbstractItemView {
+    color: #00BBFF;
+    background-color: rgba(16, 16, 64, 240);
+}
+
+QMenu::item:selected, QComboBox QAbstractItemView::item:selected {
+    color: #00FFFF;
+    background-color: #222244;
+}
 

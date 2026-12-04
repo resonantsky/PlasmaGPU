@@ -14,11 +14,12 @@ from .render_fractal import render_fractal
 from .mode_switch import reset_view
 from .get_kernel_args import get_kernel_args
 from .events import mousePressEvent, mouseReleaseEvent, mouseMoveEvent, wheelEvent
+from .state import FRACTAL_PARAMETER_PRESETS
 
 
 
 class FractalGLWidget(QOpenGLWidget):
-    
+
     def __init__(self, runtime, parent=None):
         super().__init__(parent)
         self.setMouseTracking(True)
@@ -32,11 +33,11 @@ class FractalGLWidget(QOpenGLWidget):
         self.wheelEvent = lambda event: wheelEvent(self.runtime, event)
 
         screen = self.screen() or self.window().screen()
-        self.width = screen.size().width()
-        self.height = screen.size().height()
+        self.width = screen.size().width() # type: ignore
+        self.height = screen.size().height() # type: ignore
 
         # Respect explicit resolution
-        self.fractal_image = QImage(self.width, self.height, QImage.Format.Format_RGBA8888)
+        self.fractal_image = QImage(self.width, self.height, QImage.Format.Format_RGBA8888) # type: ignore
 
         self.texture_id = None
         self.fractal_mode = 0
@@ -55,12 +56,13 @@ class FractalGLWidget(QOpenGLWidget):
         gl.glViewport(0, 0, w, h)
 
     def paintGL(self):
-        gl.glClear(gl.GL_COLOR_BUFFER_BIT | gl.GL_DEPTH_BUFFER_BIT)
+        gl.glClear(gl.GL_COLOR_BUFFER_BIT | gl.GL_DEPTH_BUFFER_BIT) # type: ignore
         if self.fractal_image is None:
             return
         img = self.fractal_image.convertToFormat(QImage.Format.Format_RGBA8888)
         w, h = img.width(), img.height()
         ptr = img.bits()
+        assert ptr is not None
         ptr.setsize(img.sizeInBytes())
         data = ptr.asstring(img.sizeInBytes())
 
@@ -87,6 +89,7 @@ class FractalGLWidget(QOpenGLWidget):
     def change_fractal_mode(self, index):
         self.fractal_mode = index
         self.julia_mode = (index == 1)
+        self.runtime.fractal_mode = index
 
         self.kernel_path = {
             0: "mandelbrot.cl",
@@ -102,14 +105,7 @@ class FractalGLWidget(QOpenGLWidget):
             3: "phoenix_kernel"
         }[index]
 
-        self.offset_presets = {
-            0: (0.0, 0.0),
-            1: (-0.8, 0.156),
-            2: (0.75, -0.0),
-            3: (1.0, 0.0)
-        }
-
-        z_real, z_imag = self.offset_presets.get(index, (0.0, 0.0))
+        z_real, z_imag = FRACTAL_PARAMETER_PRESETS[index]
         self.runtime.z_real_offset = z_real
         self.runtime.z_imag_offset = z_imag
 
@@ -118,13 +114,13 @@ class FractalGLWidget(QOpenGLWidget):
 
         if hasattr(self, "parent_viewer"):
             viewer = self.parent_viewer
+            assert viewer is not None
             viewer.z_real_offset = z_real
             viewer.z_imag_offset = z_imag
             viewer.sync_offset_controls(z_real, z_imag)
+            viewer.sync_parameter_labels(index)
 
-        self.compile_kernel()
         reset_view(self.runtime)
-        render_fractal(self.runtime)
 
 
 
