@@ -118,7 +118,7 @@ def setup_ui(self):
     # Color mode selector
     self.color_mode_dropdown = QComboBox()
     self.color_mode_dropdown.addItems(
-        ["Tie-Dye", "Psychedelic", "Blue Dive", "Moon Landing", "Hypnosis"]
+        ["Tie-Dye", "Psychedelic", "Blue Dive", "Magma", "Moon Landing", "Hypnosis"]
     )
     self.color_mode_dropdown.setToolTip("Select coloring mode")
     self.color_mode_dropdown.setMaximumWidth(150)

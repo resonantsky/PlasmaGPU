@@ -26,8 +26,9 @@ __kernel void colorize_kernel(
         case 0: color = sinebow(norm, phase, freq, sat, val); break;
         case 1: color = sinebowxl(norm, phase, freq, sat, val); break;
         case 2: color = bluedive(norm, phase, freq, sat, val); break;
-        case 3: color = grayscale(norm, phase, freq, sat, val); break;
-        case 4: color = hypnosis(norm, phase, freq, sat, val); break;
+        case 3: color = magma(norm, phase, freq, sat, val); break;
+        case 4: color = grayscale(norm, phase, freq, sat, val); break;
+        case 5: color = hypnosis(norm, phase, freq, sat, val); break;
         default: color = (uchar4)(0, 0, 0, 255); break;
     }
 

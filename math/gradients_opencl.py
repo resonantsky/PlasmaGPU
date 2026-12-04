@@ -66,6 +66,21 @@ uchar4 bluedive(float t, float phase, float freq, float sat, float val) {
     );
 }
 
+// Magma coloring
+uchar4 magma(float t, float phase, float freq, float sat, float val) {
+    float heat = clamp(pow(t, freq) + phase, 0.0f, 1.0f);
+    float r = clamp(heat * 4.0f, 0.0f, 1.0f);
+    float g = clamp((heat - 0.25f) * 2.0f, 0.0f, 1.0f);
+    float b = clamp((heat - 0.75f) * 4.0f, 0.0f, 1.0f);
+
+    return (uchar4)(
+        255.0f * r,
+        255.0f * g,
+        255.0f * b,
+        255
+    );
+}
+
 // Grayscale coloring
 uchar4 grayscale(float t, float phase, float freq, float sat, float val) {
     float gray = clamp(pow(t + phase, freq) * val, 0.0f, 1.0f);
