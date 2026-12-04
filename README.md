@@ -1,8 +1,8 @@
-# Plasma Mandelbrot
+# PlasmaGPU v2
 
-![Plasma Mandelbrot Screenshot](Screenshot.jpg)
+<img width="3200" height="1744" alt="PlasmaGPU" src="https://github.com/user-attachments/assets/8f3f9ff9-2e07-4b5c-b113-a69e82bbf3a2" />
 
-**Plasma Mandelbrot** is a high-performance, modular fractal renderer featuring **OpenCL acceleration** and **adaptive GL overlays**. Designed with extensibility in mind, it allows for seamless addition of new fractal types and colorization algorithms.
+**PlasmaGPU v2** is a high-performance, modular fractal renderer featuring **OpenCL acceleration** and **adaptive GL overlays**. Designed with extensibility in mind, it allows for seamless addition of new fractal types and colorization algorithms.
 
 ## 🚀 Features
 - **GPU Accelerated**: Leverages OpenCL for near-instant rendering of complex fractals.
