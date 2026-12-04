@@ -3,7 +3,6 @@ import numpy as np
 import os
 os.environ['PYOPENCL_CTX'] = '0'
 import pyopencl as cl
-import os
 import shutil
 import glfw
 from PyQt6.QtCore import Qt
@@ -15,6 +14,7 @@ from .mode_switch import reset_view
 from .get_kernel_args import get_kernel_args
 from .events import mousePressEvent, mouseReleaseEvent, mouseMoveEvent, wheelEvent
 from .state import FRACTAL_PARAMETER_PRESETS
+from .kernel_config import FRACTAL_MODES
 
 
 
@@ -41,8 +41,7 @@ class FractalGLWidget(QOpenGLWidget):
 
         self.texture_id = None
         self.fractal_mode = 0
-        self.kernel_name = "mandelbrot_kernel"
-        self.kernel_path = "mandelbrot.cl"
+        self.kernel_name = FRACTAL_MODES[0][1]
 
     def set_fractal_image(self, image: QImage):
         self.fractal_image = image
@@ -78,32 +77,13 @@ class FractalGLWidget(QOpenGLWidget):
         gl.glEnd()
 
     def compile_kernel(self):
-        kernel_dir = os.path.join(os.path.dirname(__file__), '..', 'math')
-        kernel_path = os.path.normpath(os.path.join(kernel_dir, self.kernel_path))
-
-        with open(kernel_path, 'r') as f:
-            kernel_source = f.read()
-
-        self.program = cl.Program(self.runtime.context, kernel_source).build()
+        self.program = self.runtime.program
 
     def change_fractal_mode(self, index):
         self.fractal_mode = index
         self.julia_mode = (index == 1)
         self.runtime.fractal_mode = index
-
-        self.kernel_path = {
-            0: "mandelbrot.cl",
-            1: "julia.cl",
-            2: "newton.cl",
-            3: "phoenix.cl"
-        }[index]
-
-        self.kernel_name = {
-            0: "mandelbrot_kernel",
-            1: "julia_kernel",
-            2: "newton_kernel",
-            3: "phoenix_kernel"
-        }[index]
+        self.kernel_name = FRACTAL_MODES[index][1]
 
         z_real, z_imag = FRACTAL_PARAMETER_PRESETS[index]
         self.runtime.z_real_offset = z_real

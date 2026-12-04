@@ -48,6 +48,8 @@ class PlasmaMandelbrotViewer(QMainWindow):
             1: ("c real", "c imag"),
             2: ("c real", "c imag"),
             3: ("p real", "p imag"),
+            4: ("R real", "R imag"),
+            5: ("z0 real", "z0 imag"),
         }[fractal_mode]
         self.c_real_label.setText(labels[0])
         self.c_imag_label.setText(labels[1])

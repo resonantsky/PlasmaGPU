@@ -6,6 +6,7 @@ from PyQt6.QtCore import Qt
 from .fractal_gl import FractalGLWidget 
 from .iteration import update_scaled_iterations
 from .mode_switch import update_color_params, reset_view, toggle_smooth_zoom
+from .kernel_config import FRACTAL_MODES
 
 def setup_ui(self):
     main_layout = QVBoxLayout()
@@ -109,7 +110,7 @@ def setup_ui(self):
     control_container.setAutoFillBackground(False)
     control_container.setLayout(control_layout)
     self.fractal_selector = QComboBox()
-    self.fractal_selector.addItems(["Mandelbrot", "Julia", "Newtonian", "Phoenix"])
+    self.fractal_selector.addItems([label for label, _ in FRACTAL_MODES])
     self.fractal_selector.setCurrentIndex(self.fractal_mode)
     self.fractal_selector.currentIndexChanged.connect(self.fractal_display.change_fractal_mode)
     control_layout.addWidget(self.fractal_selector)

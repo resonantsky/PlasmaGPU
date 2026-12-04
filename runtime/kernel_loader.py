@@ -7,24 +7,29 @@ DEFAULT_KERNEL_DIR = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "../math")
 )
 
-KERNEL_MODULE_SPECS = [
-    ("gradients_opencl", "GRADIENTS_KERNEL_SOURCE"),
-    ("colorize_opencl", "COLORIZE_KERNEL_SOURCE"),
-    ("mandelbrot_opencl", "MANDELBROT_KERNEL_SOURCE"),
-    ("julia_opencl", "JULIA_KERNEL_SOURCE"),
-    ("newton_opencl", "NEWTON_KERNEL_SOURCE"),
-    ("phoenix_opencl", "PHOENIX_KERNEL_SOURCE"),
-]
-
-
 def _get_module_kernel_sources(
     kernel_dir=DEFAULT_KERNEL_DIR,
-    module_specs=KERNEL_MODULE_SPECS,
+    module_specs=None,
 ):
-    """Collect kernel source strings from encasing Python modules."""
+    """Collect kernel source strings from all Python OpenCL modules in a directory."""
     abs_kernel_dir = os.path.abspath(kernel_dir)
     if abs_kernel_dir not in sys.path:
         sys.path.insert(0, abs_kernel_dir)
+
+    if module_specs is None:
+        module_names = sorted(
+            filename[:-3]
+            for filename in os.listdir(abs_kernel_dir)
+            if filename.endswith("_opencl.py")
+        )
+        source_dependencies = ("gradients_opencl", "colorize_opencl")
+        ordered_names = [
+            name for name in source_dependencies if name in module_names
+        ]
+        ordered_names.extend(
+            name for name in module_names if name not in ordered_names
+        )
+        module_specs = [(name, None) for name in ordered_names]
 
     sources = []
 
@@ -38,11 +43,24 @@ def _get_module_kernel_sources(
                 continue
             raise
 
-        if not hasattr(mod, attr_name):
-            raise AttributeError(f"Module '{mod_name}' is missing '{attr_name}'")
+        if attr_name is None:
+            source_attrs = sorted(
+                name
+                for name, value in vars(mod).items()
+                if name.endswith("_KERNEL_SOURCE") and isinstance(value, str)
+            )
+            if not source_attrs:
+                raise AttributeError(
+                    f"Module '{mod_name}' has no string *_KERNEL_SOURCE attribute"
+                )
+        else:
+            if not hasattr(mod, attr_name):
+                raise AttributeError(f"Module '{mod_name}' is missing '{attr_name}'")
+            source_attrs = [attr_name]
 
-        print(f"➜ {mod_name}.{attr_name}")
-        sources.append(getattr(mod, attr_name))
+        for source_attr in source_attrs:
+            print(f"➜ {mod_name}.{source_attr}")
+            sources.append(getattr(mod, source_attr))
 
     return sources
 
@@ -50,7 +68,7 @@ def _get_module_kernel_sources(
 def load_kernel_sources(
     kernel_dir=DEFAULT_KERNEL_DIR,
     cl_files=None,
-    module_specs=KERNEL_MODULE_SPECS,
+    module_specs=None,
 ):
     sources = []
     sources.extend(
@@ -68,7 +86,7 @@ def load_kernel_sources(
     if not sources:
         raise RuntimeError("No OpenCL kernel sources were loaded; program is empty.")
 
-    return "\n".join(sources)
+    return "\n".join(f"#undef ESCAPE_RADIUS2\n{source}" for source in sources)
 
 
 def build_program(
@@ -76,7 +94,7 @@ def build_program(
     kernel_dir=DEFAULT_KERNEL_DIR,
     build_options=None,
     cl_files=None,
-    module_specs=KERNEL_MODULE_SPECS,
+    module_specs=None,
 ):
     source_code = load_kernel_sources(
         kernel_dir=kernel_dir,
