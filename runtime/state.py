@@ -12,7 +12,7 @@ FRACTAL_PARAMETER_PRESETS = {
 
 def initialize_state(self):
     self.setMouseTracking(True)
-    self.setWindowTitle("PlasmaMandelbrot Explorer v1.8c")
+    self.setWindowTitle("PlasmaGPU v2.0")
     screen = self.screen() or self.window().screen()
     self.width = screen.size().width()
     self.height = screen.size().height()
